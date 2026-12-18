@@ -74,7 +74,7 @@ export function parseReceipt(
     fecha:
       strOrNull(p.fecha)?.slice(0, 10) ||
       new Date().toISOString().slice(0, 10),
-    hora: strOrNull(p.hora),
+    hora: timeOfDay(p.hora),
     metodoPago: (strOrNull(p.metodoPago) || 'efectivo').toLowerCase(),
     comercio: strOrNull(p.comercio) || '',
     numeroOperacion: strOrNull(p.numeroOperacion),
@@ -86,6 +86,19 @@ export function parseReceipt(
   };
 }
 
+function timeOfDay(raw: unknown): string | null {
+  const time = strOrNull(raw);
+  if (!time || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time)) return null;
+  return time.length === 5 ? time + ':00' : time;
+}
+
+function calendarDay(raw: unknown): string | null {
+  const day = strOrNull(raw)?.slice(0,10);
+  if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const d=new Date(day+'T00:00:00Z');
+  return Number.isFinite(d.getTime()) && d.toISOString().startsWith(day) ? day : null;
+}
+
 /** Texto/voz: respuesta del modelo → canónico, o error, o null. */
 export function parseVoice(
   responseText: string,
@@ -93,8 +106,11 @@ export function parseVoice(
   const p = parseJson(responseText);
   if (!p) return null;
   if (isError(p)) return { error: p.error as string };
-  if (p.monto === undefined || p.monto === null || !strOrNull(p.categoria)) {
+  if (num(p.monto) <= 0 || typeof p.monto === 'boolean' || !strOrNull(p.categoria)) {
     return { error: 'Respuesta incompleta del modelo' };
+  }
+  if ((p.fecha && !calendarDay(p.fecha)) || (p.hora && !timeOfDay(p.hora))) {
+    return {error:'Comprueba la fecha y la hora del gasto.'};
   }
   return {
     monto: num(p.monto),
@@ -103,7 +119,8 @@ export function parseVoice(
     subcategoria: strOrNull(p.subcategoria),
     descripcion: strOrNull(p.descripcion) || '',
     metodoPago: strOrNull(p.metodoPago),
-    fecha: strOrNull(p.fecha)?.slice(0, 10) || null,
+    fecha: calendarDay(p.fecha),
+    hora: timeOfDay(p.hora),
     confianza: confidence(p.confianza),
   };
 }

@@ -16,3 +16,5 @@ export * from './parse';
 export * from './text';
 export * from './classify';
 export * from './learninglog';
+export * from './usage';
+export * from './routing';

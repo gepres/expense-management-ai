@@ -44,6 +44,8 @@ export interface VoiceExtraction {
   metodoPago: string | null;
   /** Fecha YYYY-MM-DD si se menciona, si no null. */
   fecha: string | null;
+  /** Hora local indicada en el dictado, sin inferir la hora de envío. */
+  hora: string | null;
   confianza: number;
 }
 

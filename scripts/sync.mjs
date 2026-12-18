@@ -6,13 +6,13 @@
  *   1. compila (tsc)
  *   2. empaqueta (npm pack → .tgz)
  *   3. copia el .tgz a gastos-backend/vendor y gastos-firebase-functions/vendor
- * Luego, en cada repo: `npm i` (la dep es `file:vendor/<tgz>`).
+ * Luego, en cada repo: `npm i ./vendor/<tgz>` (la dep es `file:vendor/<tgz>`).
  *
  * El .tgz queda commiteado en cada repo → Vercel/Firebase lo suben en su
  * deploy (un `file:../` externo NO funcionaría en esos builds aislados).
  */
 import { execSync } from 'node:child_process';
-import { readFileSync, mkdirSync, copyFileSync, readdirSync, rmSync } from 'node:fs';
+import { readFileSync, mkdirSync, copyFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join, resolve } from 'node:path';
 
@@ -34,18 +34,13 @@ execSync('npm pack', { cwd: pkgRoot, stdio: 'inherit' });
 for (const repo of consumers) {
   const vendorDir = join(gepres, repo, 'vendor');
   mkdirSync(vendorDir, { recursive: true });
-  // Limpia tarballs viejos del paquete (evita acumular versiones).
-  for (const f of readdirSync(vendorDir)) {
-    if (/^gastos-expense-ai-.*\.tgz$/.test(f)) {
-      rmSync(join(vendorDir, f));
-    }
-  }
+  // Mantener las versiones anteriores mientras existan despliegues que las usen.
   copyFileSync(join(pkgRoot, tgz), join(vendorDir, tgz));
   console.log(`✔ ${repo}/vendor/${tgz}`);
 }
 
 rmSync(join(pkgRoot, tgz));
 console.log(
-  `\nListo. En cada repo corre:  npm i\n` +
+  `\nListo. En cada repo instala el archivo local nuevo con npm install ./vendor/${tgz}\n` +
     `(dep esperada: "@gastos/expense-ai": "file:vendor/${tgz}")`,
 );
