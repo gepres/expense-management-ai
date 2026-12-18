@@ -50,3 +50,6 @@ desktop.ini
 tmp/
 temp/
 *.tmp
+
+# Tarballs de npm pack (se copian a vendor/ de los consumidores)
+*.tgz
