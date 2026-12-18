@@ -68,6 +68,7 @@ Responde SOLO con un objeto JSON con esta forma exacta:
   "descripcion": "descripción breve y clara del gasto",
   "metodoPago": "yape|plin|efectivo|transferencia|tarjeta_debito|tarjeta_credito|otros, o null si no se menciona",
   "fecha": "YYYY-MM-DD si se menciona o se infiere de una fecha relativa, si no null",
+  "hora": "HH:mm:ss local en formato de 24 horas si se dijo la hora, en otro caso null",
   "confianza": número 0-100
 }
 
@@ -79,6 +80,7 @@ Reglas:
 - Conserva los decimales del monto.
 - Infiere la categoría del contexto si no se menciona explícitamente.
 - Métodos peruanos comunes: "yape", "plin", "transferencia".
+- Lee las fechas numéricas de Perú como día-mes-año. "03-11-26 a las 8:14pm" significa 2026-11-03 y 20:14:00. "ocho y catorce de la noche" significa 20:14:00. No inventes la fecha ni la hora.
 - Fechas relativas ("ayer", "el lunes pasado", "hace una semana") → resuélvelas contra la fecha de hoy y devuelve YYYY-MM-DD.
 - Si falta info crítica (monto o categoría), baja la "confianza" (< 60).
 

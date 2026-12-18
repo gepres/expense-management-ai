@@ -12,7 +12,9 @@ la llamada LLM acotada se **inyectan** desde cada repo vía `ClassifyDeps`.
 
 ## API
 
-- `models`: `modelFor`, `modelSupportsEffort`, `modelParams`,
+- `routing` reúne el catálogo de las 11 funciones, `readRouting`, `resolveRoute`, `runModel`, opciones por generación y lectura de bloques. La API y Functions leen `aiUsageControl/routing` y solo admiten pares verificados. Se mide la duración de la consulta al proveedor, incluyendo el respaldo. La escritura de movimientos queda fuera del reintento.
+- `usage` calcula tarifas por modelo, caché, audio e imagen. Los costos son estimaciones. La confianza de extracción se expresa de 0 a 100 y `hora` es local en formato HH:mm:ss o nula.
+- `models` (compatibilidad con consumidores anteriores): `modelFor`, `modelSupportsEffort`, `modelParams`,
   `transcribeModel` (el entorno se **inyecta** como param, no lee `process.env`).
 - `prompts`: `buildReceiptExtractionPrompt()`, `buildVoiceExpensePrompt(transcript, todayISO)`.
 - `parse`: `extractJsonBlock`, `parseReceipt`, `parseVoice`, `isExtractionError`.
@@ -29,24 +31,10 @@ la llamada LLM acotada se **inyectan** desde cada repo vía `ClassifyDeps`.
 - `types`: `ReceiptExtraction`, `VoiceExtraction`, `ExtractionError`, `Moneda`,
   `TaxonomyCategory`, `HistoryEntry`, `ClassificationResult`, `ClassifyDeps`.
 
-## Sinergia entre repos (cómo evitar drift)
+## Publicar un cambio coordinado
 
-1. **Editá SOLO acá.** Este paquete es el único lugar de la lógica IA compartida.
-2. Subí la versión en `package.json` si cambia el contrato.
-3. `npm test` (node:test, sin deps).
-4. `npm run sync` → compila, empaqueta y copia el `.tgz` a
-   `../gastos-backend/vendor/` y `../gastos-firebase-functions/vendor/`.
-5. En **cada** repo: `npm i` (la dep es `file:vendor/gastos-expense-ai-<v>.tgz`,
-   commiteada → Vercel/Firebase la suben en su build aislado).
-
-> Mejora futura (decisión del dueño, infra externa): mover este paquete a
-> su propio repo en `github.com/gepres/` y cambiar la dep a
-> `git+https://…#<tag>` — elimina el vendoreo manual del `.tgz`.
-
-## Scripts
-
-```bash
-npm run build   # tsc → dist/
-npm test        # build + node --test
-npm run sync    # build + pack + copia .tgz a ambos repos
-```
+1. Actualiza la versión y ejecuta `npm test` en este repositorio.
+2. Usa `npm run sync` para compilar, empaquetar y copiar el archivo a las carpetas vendor de los dos consumidores locales.
+3. Instala el archivo desde cada consumidor con `npm install ./vendor/gastos-expense-ai-<versión>.tgz`. Guarda el paquete, el manifiesto y el lockfile.
+4. Ejecuta `npm run verify:consumers` aquí. El control verifica la versión, la integridad del lockfile y que la API y el bot tengan los mismos bytes.
+5. Prueba ambos proyectos antes de desplegar. Para cambiar el modelo de una función ya disponible, usa Administración → Consumo IA. El historial conserva la versión y el cambio de cada grupo. Para volver al anterior, selecciónalo y confirma.

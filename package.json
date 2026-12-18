@@ -1,6 +1,6 @@
 {
   "name": "@gastos/expense-ai",
-  "version": "0.4.0",
+  "version": "0.5.1",
   "description": "Lógica pura compartida de extracción + clasificación + bitácora de aprendizaje de gastos (prompts + modelos + parsing + ranking de taxonomía + schema learning_log). Single source of truth para gastos-backend y gastos-firebase-functions.",
   "private": true,
   "license": "UNLICENSED",
@@ -12,7 +12,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "test": "npm run build && node --test \"dist/__tests__/*.test.js\"",
-    "sync": "node scripts/sync.mjs"
+    "sync": "node scripts/sync.mjs",
+    "verify:consumers": "node scripts/verify-consumers.mjs"
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
