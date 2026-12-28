@@ -14,9 +14,9 @@ export interface ReceiptExtraction {
   /** Monto numérico (sin símbolo). */
   monto: number;
   moneda: Moneda;
-  /** Fecha de la transacción, YYYY-MM-DD. */
+  /** YYYY-MM-DD. Con literalDate se conserva el texto o '' si falta. */
   fecha: string;
-  /** Hora 24h HH:mm:ss si está visible, si no null. */
+  /** HH:mm:ss o null. Con literalDate se conserva la hora original para validarla. */
   hora: string | null;
   /** Hint del modelo: yape | plin | transferencia | efectivo | tarjeta. */
   metodoPago: string;

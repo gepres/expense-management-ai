@@ -58,9 +58,10 @@ function moneda(v: unknown): Moneda {
   return String(v ?? '').toUpperCase() === 'USD' ? 'USD' : 'PEN';
 }
 
-/** Comprobante: respuesta del modelo → canónico, o error, o null. */
+/** Con literalDate el consumidor resuelve fecha y hora con la fecha local del mensaje. */
 export function parseReceipt(
   responseText: string,
+  options: { literalDate?: boolean } = {},
 ): ReceiptExtraction | ExtractionError | null {
   const p = parseJson(responseText);
   if (!p) return null;
@@ -71,10 +72,10 @@ export function parseReceipt(
   return {
     monto: num(p.monto),
     moneda: moneda(p.moneda),
-    fecha:
-      strOrNull(p.fecha)?.slice(0, 10) ||
-      new Date().toISOString().slice(0, 10),
-    hora: timeOfDay(p.hora),
+    fecha: options.literalDate
+      ? strOrNull(p.fecha) ?? ''
+      : strOrNull(p.fecha)?.slice(0, 10) || new Date().toISOString().slice(0, 10),
+    hora: options.literalDate ? strOrNull(p.hora) : timeOfDay(p.hora),
     metodoPago: (strOrNull(p.metodoPago) || 'efectivo').toLowerCase(),
     comercio: strOrNull(p.comercio) || '',
     numeroOperacion: strOrNull(p.numeroOperacion),
