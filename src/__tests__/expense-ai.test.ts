@@ -80,6 +80,26 @@ test('parseReceipt: normaliza, confianza 0-1→0-100, error y faltante', () => {
   assert.equal(parseReceipt('nada'), null);
 });
 
+test('comprobantes con fecha literal conservan día, mes y reloj sin inventar el año', () => {
+  const options = { literalDate: true };
+  const prompt = buildReceiptExtractionPrompt(options);
+  assert.match(prompt, /copia literal/);
+  assert.match(prompt, /martes/);
+  assert.doesNotMatch(prompt, /YYYY-MM-DD/);
+  assert.match(buildReceiptExtractionPrompt(), /YYYY-MM-DD/);
+  for (const fecha of ['Mar 22 Dic', 'Mié 23 de diciembre de 2026', null]) {
+    const result = parseReceipt(JSON.stringify({ monto: 15, fecha, hora: '9:20 pm' }), options);
+    assert.ok(result && !isExtractionError(result));
+    assert.equal(result.fecha, fecha ?? '');
+    assert.equal(result.hora, '9:20 pm');
+  }
+  const raw = '{"monto":15,"fecha":"2026-12-22","hora":"21:20"}';
+  const normal = parseReceipt(raw);
+  assert.ok(normal && !isExtractionError(normal));
+  assert.equal(normal.fecha, '2026-12-22');
+  assert.equal(normal.hora, '21:20:00');
+});
+
 test('parseVoice: incompleto → error; ok normaliza', () => {
   assert.ok(isExtractionError(parseVoice('{"monto":10}')!));
   const ok = parseVoice(

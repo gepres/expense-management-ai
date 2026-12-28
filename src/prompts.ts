@@ -12,7 +12,17 @@
  */
 
 /** Prompt de OCR de comprobante (se envía junto con la imagen). */
-export function buildReceiptExtractionPrompt(): string {
+export function buildReceiptExtractionPrompt(
+  options: { literalDate?: boolean } = {},
+): string {
+  const dateField = options.literalDate
+    ? 'copia literal de la fecha de la operación, incluido el día de la semana si se ve, sin la hora, o null'
+    : '"YYYY-MM-DD" (fecha de la transacción)';
+  const dateRule = options.literalDate
+    ? 'En movimientos bancarios respeta el día y el mes aunque falte el año. No inventes el año ni uses la fecha de hoy. ' +
+      'En «Vie 08 Ago | 7:35 pm», «Vie» es el día de la semana. Devuelve "fecha": "Vie 08 Ago" y "hora": "19:35:00". ' +
+      'Una abreviatura como «Mar» antes del número indica martes. Después del número indica marzo.'
+    : 'Fechas DD/MM/YYYY → conviértelas a YYYY-MM-DD.';
   return `Analiza esta imagen de un comprobante, recibo o captura de pago peruano (Yape, Plin, transferencia, boleta, factura) y extrae la información.
 
 IMPORTANTE: Responde SOLO con el objeto JSON, sin texto adicional, sin markdown, sin explicaciones.
@@ -20,7 +30,7 @@ IMPORTANTE: Responde SOLO con el objeto JSON, sin texto adicional, sin markdown,
 {
   "monto": número (monto total, solo el número, sin símbolo),
   "moneda": "PEN" o "USD",
-  "fecha": "YYYY-MM-DD" (fecha de la transacción),
+  "fecha": ${dateField},
   "hora": "HH:mm:ss" (hora 24h si está visible, si no null),
   "metodoPago": "yape" | "plin" | "transferencia" | "efectivo" | "tarjeta",
   "comercio": "nombre del comercio o destinatario del pago",
@@ -39,7 +49,7 @@ Reglas:
 - Formatos peruanos: "S/" = soles (PEN).
 - CAPTURAS DE YAPE/PLIN: busca el monto enviado/recibido, el nombre del destinatario y la fecha. Si ves el logo o interfaz de Yape (morado) → metodoPago "yape"; si es Plin (azul/verde) → "plin".
 - RECIBOS/BOLETAS: nombre del comercio, monto total, fecha de emisión. FACTURAS: extrae RUC si está visible.
-- Fechas DD/MM/YYYY → conviértelas a YYYY-MM-DD.
+- ${dateRule}
 - "monto" solo el número, sin símbolo de moneda.
 - En Yape/Plin el destinatario ES el "comercio".
 - Infiere "categoria" por el nombre del comercio o el concepto.`;
